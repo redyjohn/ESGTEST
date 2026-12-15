@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>必背題庫｜永續測驗複習</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,550;9..144,650&family=Manrope:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body data-page="practice">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="index.html">
+          <i class="brand-mark" aria-hidden="true"></i>
+          永續測驗複習
+          <span>ESGTEST</span>
+        </a>
+        <nav class="nav" aria-label="主要選單">
+          <a href="index.html" data-page="home">總覽</a>
+          <a href="review.html" data-page="review">重點複習</a>
+          <a href="practice.html" data-page="practice">必背題庫</a>
+          <a href="mock.html" data-page="mock">模擬練習</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="section" style="margin-top: 1rem">
+        <div class="section-head">
+          <div>
+            <h2>必背題庫練習</h2>
+            <p class="lead muted">考古重複題對應的 alldata 原題，含完整選項與解析。</p>
+          </div>
+          <button class="btn btn-ghost" id="reshuffle-btn" type="button">重新洗牌</button>
+        </div>
+      </section>
+
+      <section class="scoreboard">
+        <div class="panel">
+          <div class="muted">本題組</div>
+          <div class="value" id="score-total">0</div>
+        </div>
+        <div class="panel">
+          <div class="muted">已作答</div>
+          <div class="value" id="score-done">0</div>
+        </div>
+        <div class="panel">
+          <div class="muted">答對</div>
+          <div class="value" id="score-correct">0</div>
+        </div>
+      </section>
+
+      <section class="filter-bar panel" style="margin-bottom: 1rem">
+        <div class="toolbar" style="margin: 0">
+          <div>
+            <div class="muted" style="margin-bottom: 0.4rem">章節</div>
+            <div class="chips" id="chapter-filters"></div>
+          </div>
+          <div>
+            <div class="muted" style="margin-bottom: 0.4rem">模式</div>
+            <div class="chips" id="mode-filters"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="quiz-shell" id="quiz-shell" aria-live="polite"></section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page">作答紀錄存在瀏覽器本機，換裝置不會同步。</div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/practice.js"></script>
+  </body>
+</html>

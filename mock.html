@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>模擬練習｜永續測驗複習</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,550;9..144,650&family=Manrope:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body data-page="mock">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="index.html">
+          <i class="brand-mark" aria-hidden="true"></i>
+          永續測驗複習
+          <span>ESGTEST</span>
+        </a>
+        <nav class="nav" aria-label="主要選單">
+          <a href="index.html" data-page="home">總覽</a>
+          <a href="review.html" data-page="review">重點複習</a>
+          <a href="practice.html" data-page="practice">必背題庫</a>
+          <a href="mock.html" data-page="mock">模擬練習</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="page" id="mock-root"></main>
+
+    <footer class="site-footer">
+      <div class="page">來源：預測模擬考卷 A／B（非官方試題）</div>
+    </footer>
+
+    <script src="js/mock-data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/mock.js"></script>
+  </body>
+</html>

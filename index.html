@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>永續基礎能力測驗｜複習網站</title>
+    <meta name="description" content="永續發展基礎能力測驗重點複習與必背題庫練習" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,550;9..144,650&family=Manrope:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body data-page="home">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="index.html">
+          <i class="brand-mark" aria-hidden="true"></i>
+          永續測驗複習
+          <span>ESGTEST</span>
+        </a>
+        <nav class="nav" aria-label="主要選單">
+          <a href="index.html" data-page="home">總覽</a>
+          <a href="review.html" data-page="review">重點複習</a>
+          <a href="practice.html" data-page="practice">必背題庫</a>
+          <a href="mock.html" data-page="mock">模擬練習</a>
+        </nav>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-panel">
+          <div class="hero-kicker">115 年永續發展基礎能力測驗</div>
+          <h1>永續測驗複習</h1>
+          <p class="hero-lead">
+            先抓重複題與各章核心判斷，再進必背題庫練習。目標 80 分，答對 64 題即可。
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="review.html">開始重點複習</a>
+            <a class="btn btn-secondary" href="mock.html">模擬練習</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="page">
+      <section class="section">
+        <div class="section-head">
+          <h2>過 80 的數字</h2>
+        </div>
+        <div class="stat-grid" id="stat-grid"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2>三種複習方式</h2>
+            <p class="lead muted">先建立判斷，再刷必背題，最後用模擬卷驗收。</p>
+          </div>
+        </div>
+        <div class="mode-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+          <a class="card mode-card" href="review.html">
+            <span class="tag">重點複習</span>
+            <h2>必考知識分類整理</h2>
+            <p>依十一類考點建立架構，標出必須熟記／重要理解／補充熟悉，並附易錯點與比較表。</p>
+            <span class="btn btn-soft">打開重點</span>
+          </a>
+          <a class="card mode-card" href="practice.html">
+            <span class="tag">必背題庫</span>
+            <h2>重複題練習</h2>
+            <p>考古重複題對應 alldata 原題與四選項，可用選擇題或翻卡練習，進度存在本機。</p>
+            <span class="btn btn-soft">開始練習</span>
+          </a>
+          <a class="card mode-card" href="mock.html">
+            <span class="tag">模擬練習</span>
+            <h2>預測模擬考卷 A／B</h2>
+            <p>各 80 題完整模擬測驗，含計時、交卷計分與逐題解析。</p>
+            <span class="btn btn-soft">開始模擬</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2>一份考卷怎麼配</h2>
+            <p class="lead muted">題數是五次平均，依題幹對上題庫的章節。</p>
+          </div>
+        </div>
+        <div class="mix-grid" id="mix-grid"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2>建議閱讀順序</h2>
+            <p class="lead muted">照這個順序讀，第三章最後補風險對照即可。</p>
+          </div>
+        </div>
+        <ol class="order-list" id="order-list"></ol>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2>先看這三組</h2>
+            <p class="lead muted">題幹幾乎一樣，答案會變。背錯會連錯。</p>
+          </div>
+        </div>
+        <div class="trap-grid" id="trap-grid"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page">來源：oldtest 五份試卷與 alldata 題庫對照整理</div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/home.js"></script>
+  </body>
+</html>
