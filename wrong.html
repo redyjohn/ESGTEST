@@ -57,7 +57,11 @@
       </section>
 
       <section class="filter-bar panel" style="margin-bottom: 1rem">
-        <div class="toolbar" style="margin: 0">
+        <div class="toolbar" style="margin: 0; display: flex; flex-wrap: wrap; gap: 1.25rem">
+          <div>
+            <div class="muted" style="margin-bottom: 0.4rem">題組</div>
+            <div class="chips" id="set-filters"></div>
+          </div>
           <div>
             <div class="muted" style="margin-bottom: 0.4rem">模式</div>
             <div class="chips" id="mode-filters"></div>
@@ -69,7 +73,7 @@
     </main>
 
     <footer class="site-footer">
-      <div class="page">目前題組：115 年第 3 次考古指定題，解析對照 alldata 題庫。</div>
+      <div class="page">目前題組：115 年第 3、4 次考古指定錯題，解析對照 alldata 題庫。</div>
     </footer>
 
     <script src="js/wrong-data.js"></script>

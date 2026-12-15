@@ -1,5 +1,6 @@
 (function () {
   const state = {
+    setId: "all",
     mode: "quiz",
     queue: [],
     index: 0,
@@ -8,9 +9,16 @@
     revealed: false,
   };
 
+  function sets() {
+    return window.ESG_WRONG?.sets || [];
+  }
+
+  function currentSet() {
+    return sets().find((s) => s.id === state.setId) || sets()[0];
+  }
+
   function setQuestions() {
-    const set = window.ESG_WRONG?.sets?.[0];
-    return set?.questions || [];
+    return currentSet()?.questions || [];
   }
 
   function startSession() {
@@ -40,13 +48,28 @@
       .replace(/"/g, "&quot;");
   }
 
-  function optionLabel(index) {
+  function optionLabel(index, question) {
+    const labels = question.labels || ["1", "2", "3", "4"];
+    // Always show 1-4 for consistency unless exam used ABCD and we want ABCD
+    if (labels[0] === "A") return `(${"ABCD"[index]})`;
     return `(${index + 1})`;
   }
 
-  function renderModes() {
+  function renderFilters() {
+    const setRoot = document.getElementById("set-filters");
     const modes = document.getElementById("mode-filters");
-    if (!modes) return;
+    if (!setRoot || !modes) return;
+
+    setRoot.innerHTML = sets()
+      .map(
+        (item) => `
+      <button class="chip ${state.setId === item.id ? "active" : ""}" data-set="${item.id}" type="button">
+        ${item.id === "all" ? "全部" : item.id === "exam3" ? "第3次" : item.id === "exam4" ? "第4次" : item.title}
+        <span class="muted">(${item.questions.length})</span>
+      </button>`
+      )
+      .join("");
+
     modes.innerHTML = [
       { id: "quiz", label: "選擇題" },
       { id: "flash", label: "翻卡複習" },
@@ -91,7 +114,7 @@
           .map(
             (choice, index) => `
           <button class="option" data-action="answer" data-index="${index}" type="button">
-            <strong>${optionLabel(index)}</strong> ${escapeHtml(choice)}
+            <strong>${optionLabel(index, question)}</strong> ${escapeHtml(choice)}
           </button>`
           )
           .join("")}
@@ -123,7 +146,7 @@
       feedback.textContent = "答對了";
       feedback.className = "feedback good";
     } else {
-      feedback.textContent = `正解：(${question.answerIndex + 1}) ${question.answer}`;
+      feedback.textContent = `正解：${optionLabel(question.answerIndex, question)} ${question.answer}`;
       feedback.className = "feedback bad";
     }
 
@@ -155,13 +178,13 @@
           .map(
             (choice, index) => `
           <div class="option" style="cursor:default">
-            <strong>${optionLabel(index)}</strong> ${escapeHtml(choice)}
+            <strong>${optionLabel(index, question)}</strong> ${escapeHtml(choice)}
           </div>`
           )
           .join("")}
       </div>
       <div class="panel" id="flash-answer" hidden>
-        <strong>正解 (${question.answerIndex + 1})</strong>
+        <strong>正解 ${optionLabel(question.answerIndex, question)}</strong>
         <p>${escapeHtml(question.answer)}</p>
         ${question.explanation ? `<p class="muted">${escapeHtml(question.explanation)}</p>` : ""}
         <p class="muted">${escapeHtml(question.source || "")}</p>
@@ -182,12 +205,11 @@
   }
 
   function render() {
-    renderModes();
+    renderFilters();
     updateScores();
     const meta = document.getElementById("set-desc");
-    if (meta && window.ESG_WRONG?.sets?.[0]) {
-      meta.textContent = window.ESG_WRONG.sets[0].description;
-    }
+    const set = currentSet();
+    if (meta && set) meta.textContent = set.description;
 
     if (!state.queue.length) {
       document.getElementById("quiz-shell").innerHTML =
@@ -236,12 +258,18 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    if (!window.ESG_WRONG?.sets?.[0]?.questions?.length) {
+    if (!window.ESG_WRONG?.sets?.length) {
       document.getElementById("quiz-shell").innerHTML =
         '<div class="empty">錯題資料未載入。請用本機伺服器打開，或重新整理頁面。</div>';
       return;
     }
     document.getElementById("quiz-shell").addEventListener("click", onShellClick);
+    document.getElementById("set-filters").addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-set]");
+      if (!btn) return;
+      state.setId = btn.dataset.set;
+      startSession();
+    });
     document.getElementById("mode-filters").addEventListener("click", (event) => {
       const btn = event.target.closest("[data-mode]");
       if (!btn) return;

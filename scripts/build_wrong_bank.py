@@ -10,9 +10,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "js" / "wrong-data.js"
 
-# 115年第3次考古指定題號
-SELECTED = [1, 2, 7, 15, 16, 17, 19, 20, 24, 26, 27, 30, 37, 40, 44, 45, 57, 59, 64, 69, 72, 78]
-SOURCE_EXAM = "115年第3次（永續考古題-3）"
+EXAM_SETS = [
+    {
+        "id": "exam3",
+        "exam": "3",
+        "marker": "【永續考古題-3】",
+        "next": "【永續考古題-4】",
+        "label": "115年第3次（永續考古題-3）",
+        "selected": [1, 2, 7, 15, 16, 17, 19, 20, 24, 26, 27, 30, 37, 40, 44, 45, 57, 59, 64, 69, 72, 78],
+    },
+    {
+        "id": "exam4",
+        "exam": "4",
+        "marker": "【永續考古題-4】",
+        "next": "【永續考古題-5】",
+        "label": "115年第4次（永續考古題-4）",
+        "selected": [5, 9, 12, 17, 19, 23, 26, 28, 31, 36, 37, 40, 41, 45, 53, 54, 56, 58, 59, 67, 75, 76, 79],
+    },
+]
 
 
 def normalize(s: str) -> str:
@@ -23,36 +38,44 @@ def normalize(s: str) -> str:
     return s
 
 
-def parse_exam3_questions() -> dict[int, dict]:
+def parse_exam_questions(marker: str, next_marker: str) -> dict[int, dict]:
     text = (ROOT / "oldtest題目.txt").read_text(encoding="utf-8")
-    m = re.search(r"【永續考古題-3】(.+?)(?=【永續考古題-4】|\Z)", text, re.S)
+    pattern = re.escape(marker) + r"(.+?)(?=" + re.escape(next_marker) + r"|\Z)"
+    m = re.search(pattern, text, re.S)
     if not m:
-        raise SystemExit("exam 3 section not found")
+        raise SystemExit(f"section not found: {marker}")
     sec = m.group(1)
-    # strip header until Q1
-    start = re.search(r"(?m)^1\.", sec)
+    start = re.search(r"(?m)^1[\.．]\s*", sec)
     if not start:
-        raise SystemExit("Q1 not found")
+        raise SystemExit(f"Q1 not found in {marker}")
     body = sec[start.start() :]
 
-    parts = re.split(r"(?m)^(\d{1,2})\.", body)
-    # parts: [preamble?, num, text, num, text, ...]
-    questions = {}
+    parts = re.split(r"(?m)^(\d{1,2})[\.．]\s*", body)
+    questions: dict[int, dict] = {}
     i = 1
     while i < len(parts):
         num = int(parts[i])
         blob = parts[i + 1].strip()
-        # next number starts at next odd index; blob may include trailing whitespace
-        # Extract options (1)(2)(3)(4)
-        opt_matches = list(re.finditer(r"\(([1-4])\)\s*", blob))
-        options = {}
+
+        # Support (1)(2)(3)(4) and (A)(B)(C)(D)
+        digit_opts = list(re.finditer(r"\(([1-4])\)\s*", blob))
+        letter_opts = list(re.finditer(r"\(([A-D])\)\s*", blob))
+        options: dict[str, str] = {}
         stem = blob
-        seq = None
-        for j in range(len(opt_matches) - 3):
-            nums = [opt_matches[j + k].group(1) for k in range(4)]
-            if nums == ["1", "2", "3", "4"]:
-                seq = opt_matches[j : j + 4]
-                break
+
+        def take_seq(matches: list[re.Match], expected: list[str]) -> list[re.Match] | None:
+            for j in range(len(matches) - 3):
+                vals = [matches[j + k].group(1) for k in range(4)]
+                if vals == expected:
+                    return matches[j : j + 4]
+            return None
+
+        seq = take_seq(digit_opts, ["1", "2", "3", "4"])
+        labels = ["1", "2", "3", "4"]
+        if not seq:
+            seq = take_seq(letter_opts, ["A", "B", "C", "D"])
+            labels = ["A", "B", "C", "D"]
+
         if seq:
             stem = blob[: seq[0].start()].strip()
             for k in range(4):
@@ -60,13 +83,16 @@ def parse_exam3_questions() -> dict[int, dict]:
                 b = seq[k + 1].start() if k < 3 else len(blob)
                 options[str(k + 1)] = re.sub(r"\s+", " ", blob[a:b]).strip(" ．.")
         else:
-            # fallback: lines starting with (n)
             stem_parts = []
             cur = None
             for line in blob.splitlines():
-                lm = re.match(r"^\(([1-4])\)\s*(.*)$", line.strip())
+                lm = re.match(r"^\(([1-4A-D])\)\s*(.*)$", line.strip())
                 if lm:
-                    cur = lm.group(1)
+                    key = lm.group(1)
+                    idx = str("1234ABCD".index(key) % 4 + 1) if key in "1234ABCD" else key
+                    if key in "ABCD":
+                        idx = str("ABCD".index(key) + 1)
+                    cur = idx
                     options[cur] = lm.group(2).strip()
                 elif cur:
                     options[cur] = (options.get(cur, "") + " " + line.strip()).strip()
@@ -79,6 +105,7 @@ def parse_exam3_questions() -> dict[int, dict]:
             "number": num,
             "stem": stem,
             "options": [options.get("1", ""), options.get("2", ""), options.get("3", ""), options.get("4", "")],
+            "labels": labels,
             "norm": normalize(stem),
         }
         i += 2
@@ -129,37 +156,28 @@ def parse_alldata() -> list[dict]:
                     "answer": ans,
                     "stem": stem,
                     "options": options,
-                    "raw": qpart,
                     "explanation": explanation,
                     "norm": normalize(stem),
-                    "norm_raw": normalize(qpart),
                 }
             )
     return items
 
 
 def score(q_norm: str, bank: dict) -> int:
-    s = 0
-    # overlapping char bigrams-ish: count shared length of longest common substring coarsely
     bn = bank["norm"]
     if not q_norm or not bn:
         return 0
     if q_norm in bn or bn in q_norm:
         return 100 + min(len(q_norm), len(bn))
-    # token overlap by chunks of 4+ chars
     chunks = [q_norm[i : i + 6] for i in range(0, max(1, len(q_norm) - 5), 3)]
-    for c in chunks:
-        if c and c in bn:
-            s += 1
-    return s
+    return sum(1 for c in chunks if c and c in bn)
 
 
 def match_answer(exam_q: dict, bank: list[dict]) -> dict | None:
     ranked = sorted(((score(exam_q["norm"], b), b) for b in bank), key=lambda x: x[0], reverse=True)
     best_score, best = ranked[0]
     if best_score < 3:
-        # try matching by option text overlap
-        for sc, b in ranked[:20]:
+        for _, b in ranked[:30]:
             opts = b.get("options") or {}
             if len(opts) != 4:
                 continue
@@ -177,41 +195,36 @@ def match_answer(exam_q: dict, bank: list[dict]) -> dict | None:
     return best
 
 
-def main() -> None:
-    exam_qs = parse_exam3_questions()
-    print(f"parsed exam3: {len(exam_qs)} questions")
-    bank = parse_alldata()
-    print(f"parsed alldata: {len(bank)}")
-
-    out_questions = []
+def build_set(cfg: dict, bank: list[dict]) -> tuple[list[dict], list]:
+    exam_qs = parse_exam_questions(cfg["marker"], cfg["next"])
+    print(f"parsed {cfg['id']}: {len(exam_qs)} questions")
+    out = []
     misses = []
-    for num in SELECTED:
+    for num in cfg["selected"]:
         eq = exam_qs.get(num)
         if not eq or not all(eq["options"]):
-            misses.append((num, "parse fail", eq))
+            misses.append((cfg["id"], num, "parse fail"))
             continue
         matched = match_answer(eq, bank)
         if not matched or len(matched.get("options") or {}) != 4:
-            # keep exam options, mark unknown answer
-            misses.append((num, "no match", eq["stem"][:60]))
-            out_questions.append(
+            misses.append((cfg["id"], num, eq["stem"][:60]))
+            out.append(
                 {
-                    "id": f"wrong-e3-{num:02d}",
-                    "exam": "3",
-                    "examLabel": SOURCE_EXAM,
+                    "id": f"wrong-e{cfg['exam']}-{num:02d}",
+                    "exam": cfg["exam"],
+                    "examLabel": cfg["label"],
                     "number": num,
                     "stem": eq["stem"],
                     "options": eq["options"],
                     "answerIndex": None,
                     "answer": None,
                     "explanation": "（尚未對上題庫解析，請手動核對）",
-                    "source": f"{SOURCE_EXAM} 第{num}題",
+                    "source": f"{cfg['label']} 第{num}題",
                 }
             )
             continue
 
         ans_idx = int(matched["answer"]) - 1
-        # Prefer exam original stem/options; map answer by exact option text first.
         exam_answer_index = None
         correct_text = matched["options"][matched["answer"]]
         cn = normalize(correct_text)
@@ -220,7 +233,6 @@ def main() -> None:
                 exam_answer_index = i
                 break
         if exam_answer_index is None:
-            # looser containment, but prefer longest exam option match
             best = (-1, None)
             for i, opt in enumerate(eq["options"]):
                 on = normalize(opt)
@@ -228,7 +240,6 @@ def main() -> None:
                     best = max(best, (len(on), i))
             exam_answer_index = best[1]
         if exam_answer_index is None:
-            # use alldata options instead if mapping failed
             opts = [matched["options"]["1"], matched["options"]["2"], matched["options"]["3"], matched["options"]["4"]]
             stem = matched["stem"]
             exam_answer_index = ans_idx
@@ -238,25 +249,48 @@ def main() -> None:
             stem = eq["stem"]
             answer_text = opts[exam_answer_index]
 
-        out_questions.append(
+        out.append(
             {
-                "id": f"wrong-e3-{num:02d}",
-                "exam": "3",
-                "examLabel": SOURCE_EXAM,
+                "id": f"wrong-e{cfg['exam']}-{num:02d}",
+                "exam": cfg["exam"],
+                "examLabel": cfg["label"],
                 "number": num,
                 "stem": stem,
                 "options": opts,
                 "answerIndex": exam_answer_index,
                 "answer": answer_text,
                 "explanation": matched["explanation"],
-                "source": f"{SOURCE_EXAM} 第{num}題｜對應 alldata 第{matched['chapter']}章 第{matched['number']}題",
+                "source": f"{cfg['label']} 第{num}題｜對應 alldata 第{matched['chapter']}章 第{matched['number']}題",
                 "alldataChapter": matched["chapter"],
                 "alldataNumber": matched["number"],
             }
         )
-        print(f"Q{num:02d} -> alldata c{matched['chapter']}-{matched['number']} ans={matched['answer']} score_ok")
+        print(f"{cfg['id']} Q{num:02d} -> c{matched['chapter']}-{matched['number']} ans={matched['answer']}")
+    return out, misses
 
-    for miss in misses:
+
+def main() -> None:
+    bank = parse_alldata()
+    print(f"parsed alldata: {len(bank)}")
+
+    all_questions = []
+    sets = []
+    all_misses = []
+    for cfg in EXAM_SETS:
+        qs, misses = build_set(cfg, bank)
+        all_misses.extend(misses)
+        all_questions.extend(qs)
+        sets.append(
+            {
+                "id": cfg["id"],
+                "title": cfg["label"],
+                "description": f"來源：{cfg['label']}。題號：{', '.join(map(str, cfg['selected']))}",
+                "exam": cfg["exam"],
+                "questions": qs,
+            }
+        )
+
+    for miss in all_misses:
         print("MISS", miss)
 
     payload = {
@@ -264,18 +298,20 @@ def main() -> None:
         "subtitle": "自選錯題練習，含解析",
         "sets": [
             {
-                "id": "exam3-selected",
-                "title": "第3次考古自選錯題",
-                "description": f"來源：{SOURCE_EXAM}。題號：{', '.join(map(str, SELECTED))}",
-                "questions": out_questions,
-            }
+                "id": "all",
+                "title": "全部錯題",
+                "description": f"第3次＋第4次自選錯題，共 {len(all_questions)} 題",
+                "exam": "all",
+                "questions": all_questions,
+            },
+            *sets,
         ],
     }
     OUT.write_text(
         "window.ESG_WRONG = " + json.dumps(payload, ensure_ascii=False, indent=2) + ";\n",
         encoding="utf-8",
     )
-    print(f"wrote {OUT} ({len(out_questions)} questions, {OUT.stat().st_size} bytes)")
+    print(f"wrote {OUT} total={len(all_questions)} bytes={OUT.stat().st_size}")
 
 
 if __name__ == "__main__":
