@@ -64,7 +64,7 @@
       .map(
         (item) => `
       <button class="chip ${state.setId === item.id ? "active" : ""}" data-set="${item.id}" type="button">
-        ${item.id === "all" ? "全部" : item.id === "exam3" ? "第3次" : item.id === "exam4" ? "第4次" : item.title}
+        ${item.id === "all" ? "全部" : item.id === "exam3" ? "第3次" : item.id === "exam4" ? "第4次" : item.id === "exam5" ? "第5次" : item.title}
         <span class="muted">(${item.questions.length})</span>
       </button>`
       )
