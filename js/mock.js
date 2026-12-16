@@ -1,5 +1,5 @@
 (function () {
-  const STORAGE_KEY = "esg-mock-progress-v1";
+  const STORAGE_KEY = "esg-mock-progress-v2";
 
   const state = {
     view: "select", // select | exam | result
@@ -180,7 +180,7 @@
         <div class="section-head">
           <div>
             <h2>模擬練習</h2>
-            <p class="lead muted">預測模擬考卷 A／B，各 80 題。作答後可看分數與解析。</p>
+            <p class="lead muted">考古邏輯抽題模擬考卷 A／B，各 80 題。作答後可看分數與解析。</p>
           </div>
         </div>
         <div class="mode-grid">${cards}</div>
@@ -243,7 +243,7 @@
               .map(
                 (opt, i) => `
               <button class="option ${selected === i ? "selected" : ""}" data-action="pick" data-index="${i}" type="button">
-                <strong>(${"ABCD"[i]})</strong> ${escapeHtml(opt)}
+                <strong>(${i + 1})</strong> ${escapeHtml(opt)}
               </button>`
               )
               .join("")}
@@ -304,10 +304,10 @@
                     <div class="feedback ${statusClass}" style="min-height:auto;margin-bottom:0.35rem">${status}</div>
                     <p><strong>${escapeHtml(q.stem)}</strong></p>
                     <p class="muted">你的答案：${
-                      picked == null ? "—" : `(${"ABCD"[picked]}) ${escapeHtml(q.options[picked])}`
+                      picked == null ? "—" : `(${picked + 1}) ${escapeHtml(q.options[picked])}`
                     }</p>
                     <p>正解：(${q.answerLetter}) ${escapeHtml(q.answer)}</p>
-                    ${q.explanation ? `<p class="muted">${escapeHtml(q.explanation)}</p>` : ""}
+                    ${q.explanation ? `<p class="muted" style="white-space:pre-wrap">${escapeHtml(q.explanation)}</p>` : ""}
                   </div>
                 </article>`;
               })
